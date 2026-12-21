@@ -45,7 +45,7 @@ function resetFlight(staged) {
     S.dist = next.z - 520;
     S.plane = { x: next.x - 46, alt: next.alt + 14 };
     S.bank = -0.24; S.spray = 0.7;
-    S.label = { text: 'RING 6 DEAD AHEAD', sub: '1,220 kg · turn 20°/s · field 7 beyond' };
+    S.label = { text: 'RING 6 DEAD AHEAD', sub: 'now 1,220 kg · turn 20°/s · drop 4 next' };
     S.labelT = 0.32;
   }
 }
@@ -209,7 +209,7 @@ function drawScene(topInset) {
 function drawHeroInsets() {
   // Composite hero: three inset panels across the top — cockpit, valley map,
   // seed drop — over the main chase scene, instrument strip below.
-  const titles = ['COCKPIT — WEIGHT GAUGE', '24 VALLEYS · HANGAR', 'SEED RAIN — DROP 4 OF 8'];
+  const titles = ['COCKPIT — 1,460 → 820 kg', '24 VALLEYS · HANGAR', 'SEED RAIN — 118 → 176 km/h'];
   for (let i = 0; i < 3; i++) {
     const x = 18 + i * 424, y = 12, w = 408, h = 116;
     ctx.save();

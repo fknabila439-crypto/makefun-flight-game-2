@@ -3,7 +3,7 @@
 // along the bottom. Big numbers, dark teal panels, cream text, one accent.
 
 import { roundRect } from './planePainter.js';
-import { handling, dropPreview, seedDrift } from './flightModel.js';
+import { handling, dropPreview, seedDrift, MAX_CRATES } from './flightModel.js';
 
 export const PANEL = 'rgba(6,42,50,0.88)';
 export const CREAM = '#fff6e0';
@@ -48,27 +48,34 @@ export function missionChecklist(ctx, x, y, s) {
 }
 
 export function decisionPanel(ctx, x, y, s) {
-  panel(ctx, x, y, 352, 196, '⚖ DROP DECISION');
+  // The whole handling arc, FULL -> EMPTY, in numbers big enough to read at
+  // thumbnail size: this panel is the twist, priced before you press SPACE.
+  panel(ctx, x, y, 352, 238, '⚖ DROP DECISION — FULL → EMPTY');
   const prev = dropPreview(s.crates);
+  const full = handling(MAX_CRATES), empty = handling(0);
   ctx.textAlign = 'left';
+  ctx.font = '900 31px Verdana'; ctx.fillStyle = '#ffd23f';
+  ctx.fillText(`${full.weight.toLocaleString('en-US')} → ${empty.weight} kg`, x + 14, y + 62);
+  ctx.font = '900 21px Verdana'; ctx.fillStyle = CREAM;
+  ctx.fillText(`${full.cruiseKmh} → ${empty.cruiseKmh} km/h · turn ${full.turnDegS}° → ${empty.turnDegS}°/s`, x + 14, y + 94);
+  ctx.strokeStyle = 'rgba(255,210,120,0.45)'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(x + 14, y + 110); ctx.lineTo(x + 338, y + 110); ctx.stroke();
   if (!prev) {
     ctx.fillStyle = GOOD; ctx.font = '900 21px Verdana';
-    ctx.fillText('EMPTY — FEATHERWEIGHT', x + 14, y + 62);
+    ctx.fillText('EMPTY — FEATHERWEIGHT', x + 14, y + 144);
     ctx.fillStyle = CREAM; ctx.font = '700 16px Verdana';
-    ctx.fillText('Turn 31°/s · climb 6.4 m/s', x + 14, y + 92);
-    ctx.fillText('Float her onto the strip.', x + 14, y + 118);
+    ctx.fillText('Climb 6.4 m/s · stall 61 km/h', x + 14, y + 174);
+    ctx.fillText('Float her onto the strip.', x + 14, y + 202);
     return;
   }
   const drift = seedDrift(s.windMs, handling(s.crates).cruiseKmh);
   ctx.fillStyle = CREAM; ctx.font = '700 16px Verdana';
-  ctx.fillText(s.nextField ? `Seed field ${s.nextField.n} in ${Math.max(0, Math.round(s.nextField.z))} m` : 'No field ahead — drop for agility', x + 14, y + 54);
+  ctx.fillText(s.nextField ? `Seed field ${s.nextField.n} in ${Math.max(0, Math.round(s.nextField.z))} m` : 'No field ahead — drop for agility', x + 14, y + 136);
   ctx.font = '900 19px Verdana'; ctx.fillStyle = '#ffd23f';
-  ctx.fillText(`SPACE: ${prev.weightFrom} → ${prev.weightTo} kg`, x + 14, y + 86);
+  ctx.fillText(`SPACE NOW: ${prev.weightFrom.toLocaleString('en-US')} → ${prev.weightTo.toLocaleString('en-US')} kg`, x + 14, y + 166);
   ctx.font = '700 16px Verdana'; ctx.fillStyle = CREAM;
-  ctx.fillText(`+${prev.speedGain} km/h · turn +${prev.turnGainPct}% · climb +${prev.climbGain} m/s`, x + 14, y + 114);
-  ctx.fillText(`Seed drifts ${drift.sideM > 0 ? '→' : drift.sideM < 0 ? '←' : '·'} ${Math.abs(drift.sideM)} m, lands ${drift.forwardM} m ahead`, x + 14, y + 142);
-  ctx.fillStyle = ACCENT; ctx.font = '900 15px Verdana';
-  ctx.fillText(s.crates >= 6 ? 'HEAVY = STABLE. LATE RINGS WANT LIGHT.' : 'EVERY DROP: FASTER, TWITCHIER.', x + 14, y + 172);
+  ctx.fillText(`+${prev.speedGain} km/h · turn +${prev.turnGainPct}% · climb +${prev.climbGain} m/s`, x + 14, y + 192);
+  ctx.fillText(`Seed drifts ${drift.sideM > 0 ? '→' : drift.sideM < 0 ? '←' : '·'} ${Math.abs(drift.sideM)} m, lands ${drift.forwardM} m ahead`, x + 14, y + 216);
 }
 
 export function instrumentStrip(ctx, y, s) {
